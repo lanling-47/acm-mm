@@ -367,12 +367,12 @@ if __name__ == "__main__":
     
     """Streaming Conversion"""
     ### offline inference
-    x = torch.from_numpy(sf.read('test_wavs/mix.wav', dtype='float32')[0])
-    x = torch.stft(x, 512, 256, 512, torch.hann_window(512).pow(0.5), return_complex=False)[None]
-    with torch.no_grad():
-        y = model(x)
-    y = torch.istft(y, 512, 256, 512, torch.hann_window(512).pow(0.5)).detach().cpu().numpy()
-    sf.write('test_wavs/enh.wav', y.squeeze(), 16000)
+    # x = torch.from_numpy(sf.read('test_wavs/mix.wav', dtype='float32')[0])
+    # x = torch.stft(x, 512, 256, 512, torch.hann_window(512).pow(0.5), return_complex=False)[None]
+    # with torch.no_grad():
+    #     y = model(x)
+    # y = torch.istft(y, 512, 256, 512, torch.hann_window(512).pow(0.5)).detach().cpu().numpy()
+    # sf.write('test_wavs/enh.wav', y.squeeze(), 16000)
     
     ### online (streaming) inference
     conv_cache = torch.zeros(2, 1, 16, 16, 33).to(device)
@@ -405,7 +405,7 @@ if __name__ == "__main__":
     from librosa import istft
     
     ## convert to onnx
-    file = 'onnx_models/gtcrn.onnx'
+    file = 'onnx_models/gtcrn_verbose.onnx'
     if not os.path.exists(file):
         input = torch.randn(1, 257, 1, 2, device=device)
         torch.onnx.export(stream_model,
@@ -413,17 +413,17 @@ if __name__ == "__main__":
                         file,
                         input_names = ['mix', 'conv_cache', 'tra_cache', 'inter_cache'],
                         output_names = ['enh', 'conv_cache_out', 'tra_cache_out', 'inter_cache_out'],
-                        opset_version=11,
-                        verbose = False)
+                        opset_version=18,
+                        verbose = True)
 
         onnx_model = onnx.load(file)
         onnx.checker.check_model(onnx_model)
 
     # simplify onnx model
-    if not os.path.exists(file.split('.onnx')[0]+'_simple.onnx'):
+    if not os.path.exists(file.split('.onnx')[0]+'_simple_verbose.onnx'):
         model_simp, check = simplify(onnx_model)
         assert check, "Simplified ONNX model could not be validated"
-        onnx.save(model_simp, file.split('.onnx')[0] + '_simple.onnx')
+        onnx.save(model_simp, file.split('.onnx')[0] + '_simple_verbose.onnx')
 
 
     ## run onnx model

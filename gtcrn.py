@@ -73,19 +73,35 @@ class SFE(nn.Module):
         xs = self.unfold(x).reshape(x.shape[0], x.shape[1]*self.kernel_size, x.shape[2], x.shape[3])
         return xs
 
+class GRUOutputWrapper(nn.Module):
+    def __init__(self, gru_module):
+        super().__init__()
+        self.gru_module = gru_module
+
+        # --- 核心修改：在这里添加这一行 ---
+        # 告诉量化工具不要去观察或量化这个内部的 GRU 模块，
+        # 因为我们将把整个 Wrapper 作为一个整体来处理。
+        self.gru_module.qconfig = None
+
+    def forward(self, x):
+        # 调用原始 GRU，它返回一个元组
+        output, hidden_state = self.gru_module(x)
+        # 只返回我们需要的输出张量
+        return output
 
 class TRA(nn.Module):
     """Temporal Recurrent Attention"""
     def __init__(self, channels):
         super().__init__()
-        self.att_gru = nn.GRU(channels, channels*2, 1, batch_first=True)
+        origin_gru = nn.GRU(channels, channels*2, 1, batch_first=True)
+        self.att_gru = GRUOutputWrapper(origin_gru)
         self.att_fc = nn.Linear(channels*2, channels)
         self.att_act = nn.Sigmoid()
 
     def forward(self, x):
         """x: (B,C,T,F)"""
         zt = torch.mean(x.pow(2), dim=-1)  # (B,C,T)
-        at = self.att_gru(zt.transpose(1,2))[0]
+        at = self.att_gru(zt.transpose(1,2))
         at = self.att_fc(at).transpose(1,2)
         at = self.att_act(at)
         At = at[..., None]  # (B,C,T,1)

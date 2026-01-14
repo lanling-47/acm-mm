@@ -18,7 +18,8 @@ assert fs == 16000
 input = torch.stft(torch.from_numpy(mix), 512, 256, 512, torch.hann_window(512).pow(0.5), return_complex=False)
 with torch.no_grad():
     output = model(input[None])[0]
-enh = torch.istft(output, 512, 256, 512, torch.hann_window(512).pow(0.5), return_complex=False)
+output_complex = torch.view_as_complex(output.contiguous())
+enh = torch.istft(output_complex, 512, 256, 512, torch.hann_window(512).pow(0.5), return_complex=False)
 
 ## save enhanced wav
 sf.write(os.path.join('test_wavs', 'enh.wav'), enh.detach().cpu().numpy(), fs)
