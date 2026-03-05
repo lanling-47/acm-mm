@@ -1,0 +1,35 @@
+
+{
+    "defaults": {
+        "ops": {
+            "is_output_quantized": "True",
+            "is_symmetric": "False"
+        },
+        "params": {
+            "is_symmetric": "True"
+        }
+    },
+    "params": {},
+    "op_type": {
+        "GRU": {
+            "is_input_quantized": "True",
+            "is_output_quantized": "True",
+            "params": {
+                "weight_ih": { "is_symmetric": "True" },
+                "weight_hh": { "is_symmetric": "True" },
+                "bias_ih": { "is_symmetric": "True" },
+                "bias_hh": { "is_symmetric": "True" }
+            }
+        },
+        "Gemm": {
+            "is_input_quantized": "True",
+            "is_output_quantized": "True",
+            "params": {
+                "weight": { "is_symmetric": "True" }
+            }
+        }
+    },
+    "supergroups": [],
+    "model_input": {},
+    "model_output": {}
+}
