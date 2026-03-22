@@ -209,6 +209,7 @@ class StreamConvTranspose2d(nn.Module):
             self.T_pad, self.F_pad = padding
         else:
             raise ValueError('Invalid padding size.')
+        
         assert(self.T_pad == 0) 
 
         if type(dilation) is int:

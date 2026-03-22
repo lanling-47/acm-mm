@@ -55,6 +55,7 @@ def get_dataloader(data_files):
     return train_dl, test_dl
 
 # ================= 评估 =================
+# ================= 评估 =================
 def evaluate(model, dataloader, device):
     model.eval()
     total_loss = 0.0
@@ -62,10 +63,8 @@ def evaluate(model, dataloader, device):
     
     # 定义跳过的参数
     SR = 16000
-    SKIP_SECONDS = 0.5
+    SKIP_SECONDS = 0.7
     SKIP_SAMPLES = int(SR * SKIP_SECONDS)
-    HOP_LENGTH = 256
-    SKIP_FRAMES = SKIP_SAMPLES // HOP_LENGTH
 
     loss_fn = HybridLoss().to(device)
     pesq_metric = PerceptualEvaluationSpeechQuality(fs=SR, mode='wb').to(device)
@@ -77,41 +76,30 @@ def evaluate(model, dataloader, device):
             inputs = batch['input_features'].to(device)
             targets = batch['labels'].to(device) 
 
-            # 🚀 修改 1: 使用 center=True (稳定模式)
-            # PyTorch 会自动处理 Padding，不会报错
+            # 使用 center=True (稳定模式)
             inp_spec = torch.stft(inputs, 512, 256, 512, window, center=True, return_complex=False)
             tgt_spec = torch.stft(targets, 512, 256, 512, window, center=True, return_complex=False)
 
             with torch.amp.autocast('cuda', enabled=device.type == 'cuda'):
                 pred_spec, _ = model(inp_spec)
                 
-                # 计算 Loss (切片跳过前 0.5s)
-                # center=True 会多出一点帧数，切片依然有效
-                if pred_spec.shape[2] > SKIP_FRAMES:
-                    loss = loss_fn(pred_spec[:, :, SKIP_FRAMES:, :], 
-                                   tgt_spec[:, :, SKIP_FRAMES:, :])
-                else:
-                    loss = loss_fn(pred_spec, tgt_spec)
+                # 🚀 修正 1：Loss 必须在完整序列上计算，以对齐 Train Loss
+                loss = loss_fn(pred_spec, tgt_spec)
             
             total_loss += loss.item()
 
-            # 3. 还原波形
+            # 还原波形
             pred_spec = pred_spec.float() 
             pred_spec_c = torch.complex(pred_spec[..., 0], pred_spec[..., 1])
-            
-            # 🚀 修改 2: istft 使用 center=True，并不指定 length
             pred_wav = torch.istft(pred_spec_c, 512, 256, 512, window, center=True)
             
-            # 🚀 修改 3: 长度对齐
-            # center=True 还原出来的长度通常等于原始长度，或者稍长
-            # 我们直接强制裁切到和 targets 一致
+            # 长度对齐
             if pred_wav.shape[-1] > targets.shape[-1]:
                 pred_wav = pred_wav[..., :targets.shape[-1]]
             elif pred_wav.shape[-1] < targets.shape[-1]:
                 pred_wav = torch.nn.functional.pad(pred_wav, (0, targets.shape[-1] - pred_wav.shape[-1]))
 
-            # 4. PESQ 计算 (跳过前 0.5s)
-            # 这一步保证了 center=True 带来的开头淡入（Fade-in）不会污染评分
+            # 🚀 修正 2：切片只用于 PESQ 计算
             if pred_wav.shape[-1] > SKIP_SAMPLES:
                 pred_wav_eval = pred_wav[..., SKIP_SAMPLES:]
                 targets_eval = targets[..., SKIP_SAMPLES:]
@@ -119,19 +107,13 @@ def evaluate(model, dataloader, device):
                 pred_wav_eval = pred_wav
                 targets_eval = targets
 
-            # 归一化
-            def normalize_for_pesq(wav):
-                return wav / (torch.max(torch.abs(wav)) + 1e-8)
-
-            for i in range(pred_wav_eval.shape[0]):
-                p_wav = normalize_for_pesq(pred_wav_eval[i]).detach().cpu().numpy()
-                t_wav = normalize_for_pesq(targets_eval[i]).detach().cpu().numpy()
+            # 🚀 修正 3：移除绝对值归一化，直接批量送入 PESQ
+            # torchmetrics 的 PESQ 可以直接处理 Batch，不需要写 for 循环！
+            try:
+                pesq_metric.update(pred_wav_eval, targets_eval)
+            except Exception as e:
+                pass 
                 
-                try:
-                    pesq_metric.update(torch.from_numpy(p_wav).to(device), 
-                                       torch.from_numpy(t_wav).to(device))
-                except Exception as e:
-                    pass 
             count += 1
 
     avg_loss = total_loss / count if count > 0 else 0
@@ -147,7 +129,7 @@ def evaluate(model, dataloader, device):
 def train_loop(model, train_dl, test_dl, resume_training=True):
     os.makedirs('checkpoints', exist_ok=True)
     
-    epochs = 1500
+    epochs = 1
     start_epoch = 0
     warmup_epochs = 3
 
@@ -168,11 +150,11 @@ def train_loop(model, train_dl, test_dl, resume_training=True):
     # 权重加载逻辑
     loaded_ckpt = None
     if resume_training:
-        ckpt_pesq_path = 'checkpoints/gtcrn_best_loss.pth'
-        ckpt_loss_path = 'checkpoints/gtcrn_best_pesq.pth'
+        ckpt_pesq_path = 'checkpoints/gtcrn_best_pesq_all.pth'
+        ckpt_loss_path = 'checkpoints/gtcrn_best_loss.pth'
 
         if os.path.exists(ckpt_pesq_path):
-            print(f"🔄 检测到高 PESQ 权重，正在加载: {ckpt_loss_path}")
+            print(f"🔄 检测到高 PESQ 权重，正在加载: {ckpt_pesq_path}")
             loaded_ckpt = torch.load(ckpt_pesq_path, map_location=device)
         elif os.path.exists(ckpt_loss_path):
             print(f"🔄 检测到低 Loss 权重，正在加载: {ckpt_loss_path}")
@@ -301,10 +283,10 @@ if __name__ == "__main__":
     train_loop(model, train_dl, test_dl, resume_training=RESUME_TRAINING)
     
     # 推理验证
-    noisy_file = "test_wavs/origin/185224717065.wav"   
+    noisy_file = "/root/autodl-tmp/fixed_dns_dataset_20k/val/noisy/file_19856.wav"   
     if os.path.exists(noisy_file) and os.path.exists('checkpoints/gtcrn_best_pesq_all.pth'):
         print("\n🚀 开始最终推理验证...")
         model.load_state_dict(torch.load('checkpoints/gtcrn_best_pesq_all.pth', map_location=device)['model_state_dict'])
         model.eval()
-        inference_offline(model, noisy_file, "test_wavs/enh_offline.wav", device)
-        inference_streaming(model, noisy_file, "test_wavs/result/185224717065.wav", device)
+        inference_offline(model, noisy_file, "test_wavs/file_19856.wav", device)
+        inference_streaming(model, noisy_file, "test_wavs/file_19856_streaming.wav", device)
