@@ -229,9 +229,9 @@ if __name__ == "__main__":
     dnsmos = ComputeScore(PRIMARY_MODEL, P808_MODEL)
     
     folders_to_eval = {
-        "Noisy": "/root/autodl-tmp/fixed_dns_dataset_20k/val/noisy",
-        "GTCRN": "gtcrn_inference",
-        "StreamGTCRN_Ours": "tcn_inference"
+        "Noisy": "",
+        "GTCRN": "",
+        "StreamGTCRN_Ours": "test_wavs/result"
     }
     
     all_summary = []
