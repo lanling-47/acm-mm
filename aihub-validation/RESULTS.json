@@ -1,0 +1,141 @@
+[
+  {
+    "run": "gtcrn-s23-onnx-cpu",
+    "passed": true,
+    "snapshot_passed": true,
+    "stream_passed": true,
+    "completed_stream_steps": 3,
+    "output_errors": {
+      "enh": {
+        "passed": true,
+        "max_abs": 1.0967254638671875e-05,
+        "nrmse": 1.2443681394739556e-06
+      },
+      "conv_cache_out": {
+        "passed": true,
+        "max_abs": 1.0013580322265625e-05,
+        "nrmse": 3.421306454763974e-07
+      },
+      "tra_cache_out": {
+        "passed": true,
+        "max_abs": 1.0940711945295334e-06,
+        "nrmse": 2.8356542965831663e-07
+      },
+      "inter_cache_out": {
+        "passed": true,
+        "max_abs": 2.16066837310791e-06,
+        "nrmse": 4.2752455147716267e-07
+      }
+    },
+    "estimated_inference_time_us": 505,
+    "recorded_inference_count": 96,
+    "recorded_median_us": 705.0,
+    "recorded_p95_us": 1581.75,
+    "estimated_inference_peak_memory_bytes": 101666816,
+    "compute_unit_detail_counts": {
+      "CPU": 301
+    },
+    "jobs": {
+      "compile_job_id": "j5mj6wky5",
+      "compile_url": "https://workbench.aihub.qualcomm.com/jobs/j5mj6wky5/",
+      "inference_job_id": "jgnjm9wvp",
+      "inference_url": "https://workbench.aihub.qualcomm.com/jobs/jgnjm9wvp/",
+      "stream_job_ids": [
+        "jprz24mv5",
+        "jp4zdx7lg",
+        "jp22971mp"
+      ]
+    }
+  },
+  {
+    "run": "gtcrn-s23-qairt-npu",
+    "passed": false,
+    "snapshot_passed": false,
+    "stream_passed": null,
+    "completed_stream_steps": 0,
+    "output_errors": {
+      "enh": {
+        "passed": false,
+        "max_abs": 7.785756107419729,
+        "nrmse": 0.9247026354583795
+      },
+      "conv_cache_out": {
+        "passed": false,
+        "max_abs": 15.278232097625732,
+        "nrmse": 0.7442773586668844
+      },
+      "tra_cache_out": {
+        "passed": false,
+        "max_abs": 1.9994316101074219,
+        "nrmse": 1.9297313904221585
+      },
+      "inter_cache_out": {
+        "passed": false,
+        "max_abs": 1.5990140438079834,
+        "nrmse": 1.0415107312828882
+      }
+    },
+    "estimated_inference_time_us": 1316,
+    "recorded_inference_count": 96,
+    "recorded_median_us": 1356.0,
+    "recorded_p95_us": 1490.0,
+    "estimated_inference_peak_memory_bytes": 104751104,
+    "compute_unit_detail_counts": {
+      "NPU": 7183
+    },
+    "jobs": {
+      "compile_job_id": "jprz247v5",
+      "compile_url": "https://workbench.aihub.qualcomm.com/jobs/jprz247v5/",
+      "inference_job_id": "jp1rwdmk5",
+      "inference_url": "https://workbench.aihub.qualcomm.com/jobs/jp1rwdmk5/"
+    }
+  },
+  {
+    "run": "gtcrn-s23-qnn-fixed",
+    "passed": false,
+    "snapshot_passed": false,
+    "stream_passed": false,
+    "completed_stream_steps": 3,
+    "output_errors": {
+      "enh": {
+        "passed": false,
+        "max_abs": 7.785756107419729,
+        "nrmse": 0.9247026354583795
+      },
+      "conv_cache_out": {
+        "passed": false,
+        "max_abs": 15.278232097625732,
+        "nrmse": 0.7442773586668844
+      },
+      "tra_cache_out": {
+        "passed": false,
+        "max_abs": 1.9994316101074219,
+        "nrmse": 1.9297313904221585
+      },
+      "inter_cache_out": {
+        "passed": false,
+        "max_abs": 1.5990140438079834,
+        "nrmse": 1.0415107312828882
+      }
+    },
+    "estimated_inference_time_us": 1286,
+    "recorded_inference_count": 96,
+    "recorded_median_us": 1329.5,
+    "recorded_p95_us": 1407.75,
+    "estimated_inference_peak_memory_bytes": 102191104,
+    "compute_unit_detail_counts": {
+      "NPU": 7183
+    },
+    "jobs": {
+      "compile_job_id": "jgjj20y7g",
+      "compile_url": "https://workbench.aihub.qualcomm.com/jobs/jgjj20y7g/",
+      "inference_job_id": "jpejwrx75",
+      "inference_url": "https://workbench.aihub.qualcomm.com/jobs/jpejwrx75/",
+      "stream_job_ids": [
+        "jp4zdx4qg",
+        "jp8lm3kzg",
+        "j5wj3d0jg"
+      ]
+    }
+  }
+]

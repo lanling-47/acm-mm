@@ -1,0 +1,23 @@
+[
+  {
+    "step": 0,
+    "job_id": "jprz24mv5",
+    "all_outputs_passed": true,
+    "max_abs_over_outputs": 1.0013580322265625e-05,
+    "max_nrmse_over_outputs": 1.287850807983253e-06
+  },
+  {
+    "step": 1,
+    "job_id": "jp4zdx7lg",
+    "all_outputs_passed": true,
+    "max_abs_over_outputs": 1.0013580322265625e-05,
+    "max_nrmse_over_outputs": 1.0069564182115951e-06
+  },
+  {
+    "step": 2,
+    "job_id": "jp22971mp",
+    "all_outputs_passed": true,
+    "max_abs_over_outputs": 1.0013580322265625e-05,
+    "max_nrmse_over_outputs": 6.191471021534446e-07
+  }
+]

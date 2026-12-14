@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.ini
+.env
+.env.*
+devices.json
+models/
+inputs/
+outputs/
+.venv/
