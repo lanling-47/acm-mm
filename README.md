@@ -3,6 +3,17 @@ This repository is the official implementation of the ICASSP2024 paper: [GTCRN: 
 
 Audio examples are available at [Audio examples of GTCRN](https://htmlpreview.github.io/?https://github.com/Xiaobin-Rong/gtcrn_demo/blob/main/index.html).
 
+## Qualcomm AI Hub 验证交付
+
+新增可复用的真机验证流程和 Codex skill，保留原实现。
+
+- [交付入口与复现步骤](aihub-validation/README.md)
+- [完整实验包](aihub-validation/deliverables/aihub-gtcrn-validation-handoff.zip)
+- [Skill 安装包](aihub-validation/deliverables/qualcomm-aihub-validation.zip)
+- [真机验收报告](aihub-validation/VALIDATION_REPORT.md)
+
+2026-12-14 的 GTCRN 案例在 Galaxy S23 上通过 ONNX Runtime CPU 的 6 组快照和 3 步缓存递归检查。QNN / QAIRT NPU 数值验收失败，相关记录已保留。新版 GCRR-HF 尚待独立验证。
+
 ## 🔥 News
 - [**2025-5-27**] A lightweight hybrid dual-channel SE system adapted for low-SNR conditions is released in [H-GTCRN](https://github.com/Max1Wz/H-GTCRN).
 - [**2025-3-13**] A quick inference web is built thanks to [Fangjun Kuang](https://github.com/csukuangfj), see in [web](https://huggingface.co/spaces/k2-fsa/wasm-speech-enhancement-gtcrn).

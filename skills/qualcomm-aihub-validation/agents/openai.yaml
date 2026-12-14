@@ -1,0 +1,4 @@
+interface:
+  display_name: "Qualcomm AI Hub 真机验证"
+  short_description: "验证 ONNX 模型的云端编译、真机推理、性能与数值一致性"
+  default_prompt: "使用 $qualcomm-aihub-validation 验证本地模型在 Qualcomm AI Hub 上的编译、推理与数值一致性，并保存可复现报告。"

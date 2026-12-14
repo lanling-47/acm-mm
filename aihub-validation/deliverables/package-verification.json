@@ -1,0 +1,18 @@
+[
+  {
+    "file": "aihub-gtcrn-validation-handoff.zip",
+    "files": 72,
+    "bytes": 3941579,
+    "sha256": "1d898e21f3133028aac5b1553cf48e7ee5ecf474daf503463c3330d0f644efe3",
+    "crc_check_passed": true,
+    "member_sha256_check_passed": true
+  },
+  {
+    "file": "qualcomm-aihub-validation.zip",
+    "files": 12,
+    "bytes": 21602,
+    "sha256": "4fff676a0c952e2403776e163340534f6d20631837fecbb90b78a91b8dc5921c",
+    "crc_check_passed": true,
+    "member_sha256_check_passed": true
+  }
+]
